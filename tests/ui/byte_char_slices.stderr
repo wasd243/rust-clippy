@@ -55,5 +55,17 @@ error: can be more succinctly written as a byte str
 LL |     takes_array_ref_ref(&&[b'a', b'b']);
    |                          ^^^^^^^^^^^^^ help: try: `b"ab"`
 
-error: aborting due to 9 previous errors
+error: can be more succinctly written as a byte str
+  --> tests/ui/byte_char_slices.rs:58:36
+   |
+LL |     let mut snippet: VecDeque<_> = [b'1'].into_iter().chain(repeat(b'0')).take(1).collect();
+   |                                    ^^^^^^ help: try: `(*b"1")`
+
+error: can be more succinctly written as a byte str
+  --> tests/ui/byte_char_slices.rs:60:31
+   |
+LL |     let mut snippet: Vec<_> = [b'1'].into_iter().collect();
+   |                               ^^^^^^ help: try: `(*b"1")`
+
+error: aborting due to 11 previous errors
 

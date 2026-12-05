@@ -49,3 +49,14 @@ fn issue16759(bytes: [u32; 3]) {
     takes_array_ref_ref(&b"ab");
     //~^ byte_char_slices
 }
+
+// https://github.com/rust-lang/rust-clippy/issues/18195
+fn with_paren() {
+    use std::collections::VecDeque;
+    use std::iter::repeat;
+
+    let mut snippet: VecDeque<_> = (*b"1").into_iter().chain(repeat(b'0')).take(1).collect();
+    //~^ byte_char_slices
+    let mut snippet: Vec<_> = (*b"1").into_iter().collect();
+    //~^ byte_char_slices
+}

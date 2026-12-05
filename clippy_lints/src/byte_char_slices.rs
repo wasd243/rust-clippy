@@ -3,7 +3,7 @@ use std::borrow::Cow;
 use clippy_utils::diagnostics::span_lint_and_then;
 use clippy_utils::source::snippet_with_applicability;
 use clippy_utils::sugg::Sugg;
-use clippy_utils::{get_parent_expr, span_contains_cfg, span_contains_comment};
+use clippy_utils::{ExprUseNode, get_expr_use_site, get_parent_expr, span_contains_cfg, span_contains_comment};
 use rustc_ast::LitKind;
 use rustc_errors::Applicability;
 use rustc_hir::{BorrowKind, Expr, ExprKind, Mutability};
@@ -62,6 +62,13 @@ impl<'tcx> LateLintPass<'tcx> for ByteCharSlice {
                     });
                     if !has_ref && !cx.typeck_results().expr_ty_adjusted(expr).is_array_slice() {
                         sugg = sugg.deref();
+
+                        if !matches!(
+                            get_expr_use_site(cx.tcx, cx.typeck_results(), expr.span.ctxt(), expr).use_node(cx),
+                            ExprUseNode::FnArg(..)
+                        ) {
+                            sugg = sugg.maybe_paren();
+                        }
                     }
 
                     diag.span_suggestion(expr.span, "try", sugg, app);
