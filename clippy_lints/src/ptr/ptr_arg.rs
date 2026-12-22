@@ -35,12 +35,8 @@ pub(super) fn check_body<'tcx>(
     }
 
     let decl = sig.decl;
-    let sig = cx
-        .tcx
-        .fn_sig(item_id)
-        .instantiate_identity()
-        .skip_norm_wip()
-        .skip_binder();
+    let binder = cx.tcx.fn_sig(item_id).instantiate_identity().skip_normalization();
+    let sig = cx.tcx.liberate_late_bound_regions(item_id.to_def_id(), binder);
     let lint_args: Vec<_> = check_fn_args(cx, sig, decl.inputs, body.params)
         .filter(|arg| !is_trait_item || arg.mutability() == Mutability::Not)
         .collect();
@@ -196,7 +192,6 @@ impl<'tcx> DerefTy<'tcx> {
     }
 }
 
-#[expect(clippy::too_many_lines)]
 fn check_fn_args<'cx, 'tcx: 'cx>(
     cx: &'cx LateContext<'tcx>,
     fn_sig: ty::FnSig<'tcx>,
@@ -227,13 +222,7 @@ fn check_fn_args<'cx, 'tcx: 'cx>(
                             } else {
                                 None
                             },
-                            ty::fold_regions(cx.tcx, args.type_at(0), |region, _| {
-                                if matches!(region.kind(), ty::ReBound(..)) {
-                                    cx.tcx.lifetimes.re_erased
-                                } else {
-                                    region
-                                }
-                            }),
+                            args.type_at(0),
                         ),
                     ),
                     _ if Some(adt.did()) == cx.tcx.lang_items().string() => (
